@@ -1,377 +1,519 @@
-# Section 7: Redux Toolkit Project
+# 📰 Oak News - Redux Toolkit & Thunk Project
 
-## Overview
+## Project Overview
 
-In this project, we built a React application using **Redux Toolkit** and **Redux Thunk** for global state management and handling asynchronous API requests.
+Oak News is a React-based news application built to demonstrate the use of **Redux Toolkit**, **Redux Thunk**, **React Router**, and **Axios** for managing global state, handling asynchronous API calls, and creating protected routes.
 
-The goal of this project was to understand how Redux Toolkit simplifies Redux development, how to manage application-wide state, and how to structure a scalable React application.
+The application allows users to log in, access the latest news articles fetched from an external API, and securely navigate between pages using protected routing.
 
 ---
 
-# Technologies Used
+# 🚀 Technologies Used
 
 - **React** - Frontend library for building the user interface
-- **Create React App** - Used to initialize the React project
-- **Redux Toolkit** - Used for global state management
-- **Redux Thunk** - Used for handling asynchronous operations
-- **Axios** - Used for making API requests
-- **React Router** - Used for creating and managing application routes
-- **CSS Modules** - Used for component-level styling
+- **Redux Toolkit** - Global state management solution
+- **Redux Thunk / createAsyncThunk** - Handling asynchronous operations
+- **Axios** - Making HTTP requests to fetch news data
+- **React Router DOM** - Managing application routes
+- **CSS Modules** - Component-level styling
+- **News API** - External API used for fetching latest news
 
 ---
 
-# Project Setup
-
-The application was created using Create React App.
-
-After creating the project, we installed the required dependencies:
-
-- Axios for fetching external data
-- React Router for page navigation
-- Redux Toolkit for managing global application state
-
-The project was then organized into a structured folder and file system to improve scalability and maintainability.
-
-Example structure:
+# 📂 Project Structure
 
 ```
 src
 │
+├── apiCall
+│   └── app.js
+│
 ├── app
-│   └── store.jsx
+│   └── store.js
 │
 ├── components
+│   ├── Card.jsx
+│   └── Navbar.jsx
 │
 ├── features
 │   ├── authSlice.jsx
 │   └── newsSlice.jsx
 │
 ├── pages
+│   ├── Login.jsx
+│   └── News.jsx
 │
 ├── router
 │   ├── AppRouter.jsx
 │   └── PrivateRouter.jsx
 │
 ├── styles
-│   └── *.module.css
+│   ├── Card.module.css
+│   ├── Navbar.module.css
+│   ├── Login.module.css
+│   └── News.module.css
 │
-└── App.js
+├── App.js
+└── index.js
 ```
 
 ---
 
-# Redux Store Setup
+# ⚙️ Redux Store Configuration
 
-A Redux store was created to manage global application data.
+The Redux store was created inside:
 
-Using Redux Toolkit's `configureStore()`, multiple reducers were combined and added to the store.
+```
+app/store.js
+```
+
+Redux Toolkit's `configureStore()` was used to create the global store.
+
+Two reducers were added:
+
+- `authReducer` → manages user authentication state
+- `newsReducer` → manages news data state
 
 Example:
 
 ```javascript
-configureStore({
-    reducer: {
-        auth: authReducer,
-        news: newsReducer
-    }
-})
+const store = configureStore({
+  reducer: {
+    auth: authReducer,
+    news: newsReducer,
+  },
+});
 ```
 
-To make the Redux store available throughout the application, the `Provider` component was added in `App.js`.
+The store was then provided to the entire application using Redux's `Provider` component inside `App.js`.
 
 ```javascript
 <Provider store={store}>
-    <App />
+    <AppRouter />
 </Provider>
 ```
 
-This allowed all components to access and update global state.
+This allows every component to access and update global state.
 
 ---
 
-# Routing Structure
+# 🔐 Authentication Management
 
-The application routing system was created using **React Router**.
-
-An `AppRouter.jsx` file was created to manage application routes and page rendering.
-
-The router controls which pages are accessible based on specific conditions.
-
----
-
-# Private Routes
-
-A `PrivateRouter.jsx` component was created to protect restricted pages.
-
-The logic checks whether user information exists in the Redux store.
-
-### User Authentication Flow:
-
-```
-User Login
-     |
-     |
-Check User Data
-     |
-     ├── User Exists
-     |       |
-     |       └── Redirect to News Page
-     |
-     └── User Not Found
-             |
-             └── Redirect to Login Page
-```
-
-Since the project does not use a real backend, all Redux state data is removed after refreshing the page.
-
----
-
-# Authentication Management (authSlice)
-
-The authentication process was managed inside:
+Authentication logic is handled inside:
 
 ```
 features/authSlice.jsx
 ```
 
-This slice controls user-related data.
+The authentication slice stores user information globally.
 
-It contains two main actions:
-
-### 1. Add User Information
-
-Used after successful login.
-
-Example:
+Initial state:
 
 ```javascript
-setUser(userData)
+const initialState = {
+  user: null,
+};
 ```
 
-### 2. Remove User Information
+Two actions were created:
 
-Used during logout.
+## setUser()
 
-Example:
+Stores user information after login.
 
 ```javascript
-removeUser()
+setUser({
+    email,
+    password
+})
+```
+
+## clearUser()
+
+Removes user information during logout.
+
+```javascript
+clearUser()
 ```
 
 ---
 
-# News Management (newsSlice)
+# 📝 Login Page
 
-The news functionality was managed inside:
+The login page is located at:
+
+```
+pages/Login.jsx
+```
+
+The login process:
+
+1. User enters email and password.
+2. Form submission triggers `handleSubmit()`.
+3. User information is dispatched to Redux using `setUser`.
+4. User is redirected to the News page.
+
+Example:
+
+```javascript
+dispatch(
+    setUser({
+        email,
+        password,
+    })
+);
+```
+
+> Note: This project does not use a real authentication backend, so user information is stored only in Redux memory and disappears after refreshing the page.
+
+---
+
+# 🛡️ Protected Routes
+
+Protected routing is implemented using:
+
+```
+router/PrivateRouter.jsx
+```
+
+The component checks if a user exists in Redux state.
+
+Logic:
+
+```javascript
+return user 
+    ? <Outlet /> 
+    : <Navigate to="/login" />;
+```
+
+### Route Flow
+
+```
+Application Start
+        |
+        |
+Check User State
+        |
+   ----------------
+   |              |
+ User Exists   No User
+   |              |
+ News Page    Login Page
+```
+
+---
+
+# 🌐 Fetching News Data
+
+The API request logic is separated into:
+
+```
+apiCall/app.js
+```
+
+Axios is used to fetch news articles from News API.
+
+Example:
+
+```javascript
+export const fetchNews = async () => {
+    const API_KEY = process.env.REACT_APP_API_KEY;
+
+    const url =
+    `https://newsapi.org/v2/top-headlines?country=us&apiKey=${API_KEY}`;
+
+    const {data} = await axios(url);
+
+    return data.articles;
+};
+```
+
+The API key is stored safely inside the `.env` file.
+
+Example:
+
+```
+REACT_APP_API_KEY=your_api_key
+```
+
+---
+
+# 📰 News Slice (Redux Toolkit)
+
+News state management is handled inside:
 
 ```
 features/newsSlice.jsx
 ```
 
-This slice contains three main sections.
-
----
-
-## 1. Initial State
-
-Defines the default values of the news state.
-
-Example:
+The initial state:
 
 ```javascript
-initialState = {
-    newsList: [],
-    loading: false,
-    error: null
-}
+const initialState = {
+  newsList: [],
+  loading: false,
+  error: false,
+};
 ```
 
 ---
 
-## 2. createAsyncThunk
+## createAsyncThunk
 
-Redux Toolkit's `createAsyncThunk` was used to handle asynchronous API requests.
+Redux Toolkit's `createAsyncThunk()` was used for asynchronous API calls.
 
-The `getNews` function manages fetching news data.
+The `getNews` action handles fetching news data.
 
 ```javascript
-createAsyncThunk(
+export const getNews = createAsyncThunk(
     "news/getNews",
     async () => {
-        // API request
+        return await fetchNews();
     }
-)
+);
 ```
 
-It accepts two parameters:
+It receives two parameters:
 
-1. **Action name**
-   - Defines the slice name and action name.
+1. Action name
 
-2. **Async function**
-   - The function responsible for fetching data.
+```
+news/getNews
+```
 
----
-
-## 3. Slice Configuration
-
-The slice manages:
-
-- API request states
-- Updating news data
-- Handling errors
-- Clearing stored news
-
----
-
-# API Request Handling
-
-To keep the code clean, the actual API request logic was separated into a reusable function:
+2. Async function
 
 ```
 fetchNews()
 ```
 
-This function:
+---
 
-- Sends the API request
-- Retrieves news data
-- Uses the API key stored inside the `.env` file
+# Handling API States
 
-Example:
+The news slice manages three API states:
 
+## 1. Pending
+
+When the request starts:
+
+```javascript
+state.loading = true;
 ```
-.env
-
-REACT_APP_API_KEY=your_api_key
-```
-
-Separating API logic from components makes the application easier to maintain.
 
 ---
 
-# Using Redux Data in Components
+## 2. Fulfilled
 
-Inside the `News` component, Redux state was accessed using:
+When data is successfully received:
+
+```javascript
+state.newsList = payload;
+state.loading = false;
+```
+
+---
+
+## 3. Rejected
+
+When an error occurs:
+
+```javascript
+state.error = action.error.message;
+```
+
+---
+
+# 📰 News Page
+
+The main news page is:
+
+```
+pages/News.jsx
+```
+
+Redux data is accessed using:
 
 ## useSelector()
 
-Used to retrieve data from the Redux store.
-
-Example:
+Retrieves news state:
 
 ```javascript
-const news = useSelector(
-    state => state.news.newsList
-)
+const {
+    newsList,
+    loading,
+    error
+} = useSelector(
+    state => state.news
+);
 ```
 
 ---
 
 ## useDispatch()
 
-Used to send actions to Redux.
-
-Example:
+Used to dispatch Redux actions:
 
 ```javascript
-dispatch(getNews())
+dispatch(getNews());
 ```
 
 ---
 
 ## useEffect()
 
-Used to trigger the API request when the component loads.
-
-Example:
+When the component loads:
 
 ```javascript
 useEffect(() => {
-    dispatch(getNews())
-}, [])
+    dispatch(getNews());
+}, []);
 ```
 
----
+The news list is automatically fetched.
 
-# Clearing State
-
-When leaving the News page, the stored news data is removed using:
+When leaving the page:
 
 ```javascript
-clearNewsList()
+dispatch(clearNewsList());
 ```
 
-This prevents outdated data from remaining in the application state.
+removes stored news data from Redux.
 
 ---
 
-# Component and Style Organization
+# 📰 News Card Component
 
-The JSX structure was improved to handle different application states:
+Each article is displayed using:
 
-- Loading state
-- Error state
-- News list rendering
+```
+components/Card.jsx
+```
 
-The project uses separate folders for:
+The component receives article information:
 
-- Components
-- Features
-- Pages
-- Router
-- Styles
+```javascript
+<Card {...item}/>
+```
 
-This makes the application easier to understand and maintain.
+It displays:
+
+- Article image
+- Title
+- Description
+- Link to original article
+
+A fallback image is provided if the article does not contain an image.
 
 ---
 
-# CSS Modules
+# 🧭 Routing Setup
 
-Styling was handled using CSS Modules.
+Routing is handled inside:
+
+```
+router/AppRouter.jsx
+```
+
+Routes:
+
+| Path | Component | Access |
+|---|---|---|
+| `/` | News | Private |
+| `/login` | Login | Public |
+
+React Router's:
+
+- `BrowserRouter`
+- `Routes`
+- `Route`
+
+are used to control navigation.
+
+---
+
+# 🧭 Navbar Component
+
+The navigation bar is located at:
+
+```
+components/Navbar.jsx
+```
+
+Features:
+
+- Displays application logo
+- Shows logged-in user's email
+- Provides login/logout functionality
+
+Logout process:
+
+1. Dispatch `clearUser()`
+2. Remove user from Redux state
+3. Redirect user to login page
+
+---
+
+# 🎨 Styling Approach
+
+The project uses:
+
+```
+CSS Modules
+```
 
 Example:
 
 ```
 News.module.css
+Card.module.css
+Navbar.module.css
 ```
 
-Instead of global class names, CSS Modules generate locally scoped class names.
+CSS Modules provide locally scoped class names.
 
 Benefits:
 
 - Prevents class name conflicts
-- Avoids unexpected styling issues
-- Keeps styles organized per component
+- Keeps component styles isolated
+- Improves maintainability
 
 Example:
 
 ```javascript
 import styles from "./News.module.css";
 
-<div className={styles.container}>
-</div>
+<div className={styles.newsWrapper}>
 ```
 
 ---
 
-# Key Learnings
+# 📚 Key Learnings
 
 Through this project, we learned:
 
-✅ How to configure Redux Toolkit  
-✅ How to create and use slices  
-✅ How to manage global state  
-✅ How to handle asynchronous API calls with Redux Thunk  
-✅ How to create protected routes using React Router  
-✅ How to organize a scalable React project structure  
-✅ How to manage API data efficiently  
-✅ How to use CSS Modules for cleaner styling  
+✅ Creating a Redux Toolkit store  
+✅ Using reducers and slices  
+✅ Managing authentication state globally  
+✅ Handling API requests with createAsyncThunk  
+✅ Managing loading and error states  
+✅ Using React Router for navigation  
+✅ Creating protected routes  
+✅ Organizing React applications with scalable folder structures  
+✅ Using CSS Modules for clean styling  
 
 ---
 
 # Conclusion
 
-This project demonstrates how **Redux Toolkit, Redux Thunk, React Router, and component-based architecture** work together to create a scalable and maintainable React application.
+Oak News demonstrates how Redux Toolkit can simplify state management in React applications.
 
-By separating state management, routing, API handling, and styling into dedicated sections, the application becomes easier to manage and extend.
+By combining:
+
+- Redux Toolkit
+- createAsyncThunk
+- React Router
+- Axios
+- Component-based architecture
+
+we created a structured application that efficiently manages global state, API data, and user navigation.
